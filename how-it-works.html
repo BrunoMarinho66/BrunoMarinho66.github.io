@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How it works – mundo1</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>How it works</h1>
+<p class="muted">For reviewers of the mundo1 API client.</p>
+<nav><a href="index.html">Home</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="how-it-works.html">How it works</a></nav>
+<div class="card">
+<p><strong>mundo1 is a single-user, internal tool.</strong> It publishes one short video per day to the owner's own YouTube channel. It has no public users, no sign-up and no user interface for third parties.</p>
+</div>
+<h2>Daily flow (runs once a day on GitHub Actions)</h2>
+<ol>
+<li>Collects public trend signals (Google Trends RSS and the YouTube <code>videos.list</code> "mostPopular" chart for the US) to pick a world &amp; travel curiosity topic.</li>
+<li>Writes a short script with cited sources, creates narration and assembles a vertical video with captions.</li>
+<li>A quality check verifies length, sources and wording before anything is uploaded.</li>
+<li>Uploads the video to the owner's channel with <code>videos.insert</code>, marked as altered/synthetic content (<code>containsSyntheticMedia=true</code>) and scheduled with <code>publishAt</code>.</li>
+<li>Reads the owner's own channel and video statistics (<code>channels.list mine=true</code>, <code>videos.list part=statistics</code>) to learn which video formats perform best.</li>
+</ol>
+<h2>YouTube API usage</h2>
+<ul>
+<li>Scopes: <code>youtube.upload</code>, <code>youtube.readonly</code>.</li>
+<li>Authorized account: only the channel owner's own account.</li>
+<li>Expected volume: about 1 upload and a few dozen read calls per day (well under the default quota).</li>
+<li>Data retention: statistics are kept for at most 30 days. No data is shared or sold. See the <a href="privacy.html">Privacy Policy</a>.</li>
+</ul>
+<h2>Content policy</h2>
+<p>Videos are factual curiosities about places, cultures and food, each with cited sources. Sensitive topics (deaths, tragedies, crime, politics) are filtered out automatically. Every video is labelled as AI-generated or altered content.</p>
+<footer>Contact: <a href="mailto:marinho.bussiness.6@gmail.com">marinho.bussiness.6@gmail.com</a></footer></main></body></html>
