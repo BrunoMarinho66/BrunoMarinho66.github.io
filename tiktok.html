@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect TikTok – mundo1</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>Connect TikTok</h1>
+<p class="muted">Owner-only page used once to authorise mundo1 to send videos to the owner's TikTok account.</p>
+<div class="card" id="start">
+<p><label for="ck">Client key (from TikTok for Developers):</label><br>
+<input id="ck" style="width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#0b0f20;color:#e8e6f0" autocomplete="off"></p>
+<p><label><input type="checkbox" id="pub"> Also allow direct publishing (<code>video.publish</code>) — only after TikTok approves it</label></p>
+<p><button id="go" style="padding:10px 18px;border-radius:8px;border:0;background:#e9c27a;color:#111;font-weight:600;cursor:pointer">Connect TikTok</button></p>
+</div>
+<div class="card" id="done" hidden>
+<p><strong>Step 2.</strong> Copy this code and paste it in the GitHub workflow <em>tiktok-ligar-conta</em> within 5 minutes:</p>
+<p><input id="code" readonly style="width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#0b0f20;color:#e8e6f0"></p>
+<p><button id="copy" style="padding:10px 18px;border-radius:8px;border:0;background:#e9c27a;color:#111;font-weight:600;cursor:pointer">Copy code</button>
+<a style="margin-left:12px" href="https://github.com/BrunoMarinho66/mundo-conteudo/actions/workflows/tiktok-auth.yml" target="_blank" rel="noopener">Open the GitHub workflow →</a></p>
+</div>
+<div class="card" id="err" hidden></div>
+<script>
+const REDIRECT = "https://brunomarinho66.github.io/tiktok.html";
+const q = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+try { $("ck").value = localStorage.getItem("tt_ck") || ""; } catch (e) {}
+if (q.get("error")) {
+  $("err").hidden = false;
+  $("err").textContent = "TikTok returned an error: " + q.get("error") + " " + (q.get("error_description") || "");
+} else if (q.get("code")) {
+  let ok = true;
+  try { ok = q.get("state") === sessionStorage.getItem("tt_state"); } catch (e) {}
+  if (!ok) { $("err").hidden = false; $("err").textContent = "Security check failed (state mismatch). Please start again."; }
+  else { $("start").hidden = true; $("done").hidden = false; $("code").value = q.get("code"); }
+}
+$("go").onclick = () => {
+  const ck = $("ck").value.trim();
+  if (!ck) { alert("Paste the client key first."); return; }
+  const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  try { localStorage.setItem("tt_ck", ck); sessionStorage.setItem("tt_state", state); } catch (e) {}
+  const scope = ["user.info.basic", "video.upload"].concat($("pub").checked ? ["video.publish"] : []).join(",");
+  const u = new URL("https://www.tiktok.com/v2/auth/authorize/");
+  u.search = new URLSearchParams({ client_key: ck, scope, response_type: "code", redirect_uri: REDIRECT, state }).toString();
+  location.href = u.toString();
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("code").value); $("copy").textContent = "Copied!"; }
+  catch (e) { $("code").select(); }
+};
+</script>
+<footer>Contact: <a href="mailto:marinho.bussiness.6@gmail.com">marinho.bussiness.6@gmail.com</a></footer></main></body></html>
